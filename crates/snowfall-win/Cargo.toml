@@ -10,7 +10,7 @@ publish = false
 snowfall-core = { path = "../snowfall-core" }
 
 [target.'cfg(windows)'.dependencies]
-windows-numerics = "0.3"
+windows-numerics = "0.100"
 windows = { version = "0.62", features = [
     "Foundation_Numerics",
     "Win32_Foundation",
