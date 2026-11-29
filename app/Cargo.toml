@@ -1,0 +1,23 @@
+[package]
+name = "snowfall"
+description = "Snowfall - a living, interactive winter desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "Snowfall"
+path = "src/main.rs"
+
+[dependencies]
+snowfall-core = { path = "../crates/snowfall-core" }
+
+[target.'cfg(windows)'.dependencies]
+snowfall-win = { path = "../crates/snowfall-win" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+snowfall-mac = { path = "../crates/snowfall-mac" }
+
+[lints]
+workspace = true

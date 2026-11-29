@@ -1,0 +1,23 @@
+[package]
+name = "snowfall-mac"
+description = "macOS platform layer for Snowfall (AppKit, CoreGraphics, CoreText)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+snowfall-core = { path = "../snowfall-core" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSString", "NSArray", "NSDictionary", "NSValue", "NSData", "NSURL", "NSTimer", "NSRunLoop", "NSDate", "NSGeometry", "NSError", "NSThread", "NSObject", "NSProcessInfo", "NSFileManager", "NSNotification", "block2"] }
+objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSWindow", "NSView", "NSScreen", "NSColor", "NSEvent", "NSResponder", "NSGraphicsContext", "NSStatusBar", "NSStatusItem", "NSStatusBarButton", "NSButton", "NSControl", "NSMenu", "NSMenuItem", "NSImage", "NSWorkspace", "NSRunningApplication", "NSVisualEffectView", "NSAlert", "NSCell", "NSButtonCell", "NSGraphics", "NSAppearance", "NSCursor", "NSTrackingArea", "NSOpenPanel", "NSSavePanel", "NSPanel", "NSStringDrawing", "NSFont", "NSFontDescriptor", "NSAttributedString", "NSParagraphStyle", "NSText", "NSBitmapImageRep", "NSImageRep", "NSAppearance", "objc2-core-foundation", "objc2-core-graphics"] }
+objc2-core-foundation = { version = "0.3", features = ["CFArray", "CFDictionary", "CFNumber", "CFString", "CFAttributedString", "CFBase", "CFData", "CFCGTypes"] }
+objc2-core-graphics = { version = "0.3", features = ["CGContext", "CGPath", "CGColor", "CGColorSpace", "CGGradient", "CGImage", "CGDataProvider", "CGWindow", "CGGeometry", "CGAffineTransform", "CGDirectDisplay"] }
+objc2-core-text = { version = "0.3", features = ["CTFont", "CTLine", "CTStringAttributes", "CTFontDescriptor", "objc2-core-graphics"] }
+libc = "0.2"
+
+[lints]
+workspace = true

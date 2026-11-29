@@ -1,0 +1,7 @@
+/target
+/dist
+*.pdb
+*.res
+.DS_Store
+/scratch
+.playwright-mcp/

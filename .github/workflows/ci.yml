@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only token for every job; nothing here needs to write.
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows x64 (build + tests)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master (2026-11-15)
+        with:
+          toolchain: stable
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Tests
+        run: cargo test --workspace --exclude snowfall-mac
+      - name: Clippy
+        run: cargo clippy --workspace --exclude snowfall-mac --all-targets -- -D warnings
+      - name: System integration (startup entry, wallpaper apply and restore)
+        # Runs only on the disposable runner: these touch the registry and
+        # the desktop background of the signed-in user.
+        env:
+          SNOWFALL_ALLOW_WALLPAPER_TEST: "1"
+        run: cargo test -p snowfall-win --test startup --test wallpaper -- --ignored --nocapture
+      - name: Release build
+        run: cargo build -p snowfall --release
+      - name: Smoke test (starts, renders 5 s, quits cleanly)
+        shell: pwsh
+        run: ./packaging/windows/smoke-test.ps1 -Exe target\release\Snowfall.exe
+
+  windows-arm64:
+    name: Windows ARM64 (native build + tests)
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master (2026-11-15)
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Tests
+        run: cargo test --workspace --exclude snowfall-mac
+      - name: Release build
+        run: cargo build -p snowfall --release
+      - name: Smoke test (starts, renders 5 s, quits cleanly)
+        shell: pwsh
+        run: ./packaging/windows/smoke-test.ps1 -Exe target\release\Snowfall.exe
+
+  macos:
+    name: macOS (build + tests + run)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master (2026-11-15)
+        with:
+          toolchain: stable
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Core tests
+        run: cargo test -p snowfall-core -p snowfall-softcanvas
+      - name: Clippy (macOS layer)
+        run: cargo clippy -p snowfall-mac -p snowfall -- -D warnings
+      - name: Build app (Apple Silicon and Intel)
+        run: |
+          cargo build -p snowfall --release --target aarch64-apple-darwin
+          cargo build -p snowfall --release --target x86_64-apple-darwin
+      - name: Smoke test (starts, renders 5 s, quits cleanly)
+        run: bash ./packaging/macos/smoke-test.sh target/aarch64-apple-darwin/release/Snowfall 5
+
+  lint:
+    name: Format, clippy, Linux tests and dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master (2026-11-15)
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Formatting
+        run: cargo fmt --all -- --check
+      - name: Core tests on Linux
+        run: cargo test -p snowfall-core -p snowfall-softcanvas
+      - name: Clippy (core)
+        run: cargo clippy -p snowfall-core -p snowfall-softcanvas --all-targets -- -D warnings
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-audit
+      - name: Supply chain check (RustSec advisories for Cargo.lock)
+        run: cargo audit

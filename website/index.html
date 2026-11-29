@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#060a1f">
+  <title>Snowfall — snow on your real desktop</title>
+  <meta name="description" content="Snowfall turns your real desktop into a living winter: snow piles on your windows, melts into water and freezes into icicles. Four kinds of snow, snowmen, snowplows and a dog. Free and open source for Windows and macOS.">
+  <meta name="author" content="Levi Gavril">
+  <link rel="canonical" href="https://levi-gavril.github.io/snowfall/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://levi-gavril.github.io/snowfall/">
+  <meta property="og:title" content="Snowfall — snow on your real desktop">
+  <meta property="og:description" content="Snow that lands on the windows you actually use. Native, free, open source and offline.">
+  <meta property="og:image" content="https://levi-gavril.github.io/snowfall/img/scene-heavy.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preload" href="fonts/Fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Icons used across the page. -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6.2 6.8h.01M8.7 6.8h.01"/></symbol>
+    <symbol id="i-shake" viewBox="0 0 24 24"><rect x="8" y="5" width="13" height="11" rx="2"/><path d="M8 8.5h13M2.5 8v6M5.2 6.5v9"/><path d="M11 20h7"/></symbol>
+    <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></symbol>
+    <symbol id="i-snowman" viewBox="0 0 24 24"><circle cx="12" cy="8.3" r="3"/><circle cx="12" cy="16.6" r="4.9"/><path d="M8.6 5h6.8M10 5V2.6h4V5M7 13l-3.5-2.2M17 13l3.5-2.2"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M4.5 3.5l6.6 16.2 2.3-6.8 6.8-2.3z"/><path d="M13.6 13.6l5.6 5.6"/></symbol>
+    <symbol id="i-plow" viewBox="0 0 24 24"><path d="M3 15V10h6l2-3h4v8"/><path d="M15 11h3.5M18.5 7.5l2.5 8.5"/><circle cx="6.5" cy="17" r="2"/><circle cx="13" cy="17" r="2"/></symbol>
+    <symbol id="i-dock" viewBox="0 0 24 24"><rect x="2.5" y="14" width="19" height="6.5" rx="3.25"/><rect x="5.5" y="9" width="4" height="4" rx="1.2"/><rect x="10" y="7" width="4" height="6" rx="1.2"/><rect x="14.5" y="9" width="4" height="4" rx="1.2"/></symbol>
+    <symbol id="i-mountain" viewBox="0 0 24 24"><path d="M2.5 19.5l6-9.5 4 5.5 2.8-3.6 6.2 7.6z"/><circle cx="17" cy="5.5" r="2"/></symbol>
+    <symbol id="i-flake" viewBox="0 0 24 24"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.6 3.9L12 6l2.4-2.1M9.6 20.1L12 18l2.4 2.1M4 10.5l3.1.9-.7 3M20 13.5l-3.1-.9.7-3M4 13.5l3.1-.9-.7-3M20 10.5l-3.1.9.7 3"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.6 6 11.1a6 6 0 0 1-12 0C6 9.6 12 3 12 3z"/><path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.7"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 9.5c2.2-2.4 4.4-2.4 6.6 0s4.4 2.4 6.6 0 4.4-2.4 6.6 0"/><path d="M2 15.5c2.2-2.4 4.4-2.4 6.6 0s4.4 2.4 6.6 0 4.4-2.4 6.6 0"/></symbol>
+    <symbol id="i-pile" viewBox="0 0 24 24"><path d="M2.5 20.5h19"/><path d="M4 20.5c1.2-6.4 4.6-11 8-11s6.8 4.6 8 11"/><path d="M8.4 7.5c1-2.7 2.3-4 3.6-4s2.6 1.3 3.6 4"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.8c.6 3.3 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-3 1.7-4.6 2.4-6.6 1 1.4 1.8 2.2 3.1 2.6-.4-2.4-.6-4.6 0-7z"/><path d="M12 20c-1.6 0-2.6-1.2-2.6-2.7 0-1.6 1.4-2.6 2.6-4.3 1.2 1.7 2.6 2.7 2.6 4.3 0 1.5-1 2.7-2.6 2.7z"/></symbol>
+    <symbol id="i-shovel" viewBox="0 0 24 24"><path d="M20.5 3.5l-2.2 2.2M17.2 4.6l2.2 2.2M18.3 5.7l-7.6 7.6"/><path d="M10.7 13.3l-1.3-1.3-5 3.6-1 5.4 5.4-1 3.6-5z"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="9" cy="13.5" r="6.5"/><path d="M15.8 20h5.7M17.5 16.5h4M6.5 11.2c.8-1.4 2.1-2.2 3.6-2.3"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="6.3" cy="10.6" rx="1.9" ry="2.3"/><ellipse cx="10" cy="6.4" rx="1.9" ry="2.4"/><ellipse cx="14.6" cy="6.4" rx="1.9" ry="2.4"/><ellipse cx="18.2" cy="10.6" rx="1.9" ry="2.3"/><path d="M12.2 11.4c2.6 0 5.2 3.6 5.2 6 0 1.8-1.4 2.6-3 2.6-1 0-1.4-.4-2.2-.4s-1.2.4-2.2.4c-1.6 0-3-.8-3-2.6 0-2.4 2.6-6 5.2-6z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8l7.5 3v5.6c0 4.8-3.2 8.3-7.5 9.8-4.3-1.5-7.5-5-7.5-9.8V5.8z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M8.5 16.3a5 5 0 0 1 7 0M5.3 13a9.4 9.4 0 0 1 4-2.4M14.7 10.6a9.4 9.4 0 0 1 4 2.4M2 9.6a14 14 0 0 1 4.3-2.9M11 5.6a14 14 0 0 1 11 4"/><path d="M12 19.6h.01"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20L20 4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5v10h13v-10"/><path d="M10 19.5v-5h4v5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M4.5 20h15"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  </svg>
+
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="brand" href="#top"><img src="img/icon.png" alt="" width="30" height="30"><span>Snowfall</span></a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#new">What’s new</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#download">Download</a>
+      <a class="nav-gh" href="https://github.com/levi-gavril/snowfall">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-sky" aria-hidden="true">
+        <span class="aurora a1"></span><span class="aurora a2"></span><span class="aurora a3"></span>
+      </div>
+      <div class="ridges" aria-hidden="true">
+        <svg class="ridge r1" data-depth="0.32" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice"><path d="M0 220 L90 150 L150 182 L250 92 L330 160 L420 120 L520 196 L610 104 L700 166 L790 86 L880 150 L980 112 L1070 176 L1170 96 L1260 156 L1350 118 L1440 170 V320 H0Z"/><path class="cap" d="M90 150 L103.2 157.0 L95.0 154.1 L86.7 165.2 L78.5 158.3 L70.2 165.4Z M250 92 L274.0 112.4 L260.5 109.1 L247.0 119.7 L233.5 112.3 L220.0 119.0Z M420 120 L450.0 142.8 L435.8 135.1 L421.5 141.4 L407.2 129.7 L393.0 132.0Z M610 104 L637.0 122.6 L623.5 119.8 L610.0 131.1 L596.5 124.3 L583.0 131.6Z M790 86 L817.0 105.2 L803.5 101.4 L790.0 111.6 L776.5 103.8 L763.0 110.0Z M980 112 L1007.0 131.2 L992.8 124.2 L978.5 131.3 L964.2 120.3 L950.0 123.4Z M1170 96 L1197.0 114.0 L1182.8 110.5 L1168.5 121.0 L1154.2 113.5 L1140.0 120.0Z M1350 118 L1377.0 133.6 L1363.5 127.6 L1350.0 135.5 L1336.5 125.4 L1323.0 129.4Z"/></svg>
+        <svg class="ridge r2" data-depth="0.18" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice"><path d="M0 250 L120 196 L210 232 L330 168 L450 226 L560 180 L690 240 L800 190 L930 236 L1050 176 L1170 232 L1290 196 L1440 236 V320 H0Z"/></svg>
+        <svg class="ridge r3" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice"><path d="M0 286 C160 262 300 300 470 282 S760 256 930 280 S1250 300 1440 270 V320 H0Z"/></svg>
+      </div>
+
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="tag">New in 1.0.2</span> Free · open source · native · offline</p>
+          <h1 class="ledge-text">Snow that falls on your <em>real</em> desktop.</h1>
+          <p class="byline">by <a href="https://levigav.com">Levi Gavril</a></p>
+          <p class="lede">It piles up on the windows you actually use, slides off when you drag them, melts into water when it warms up and freezes into icicles when it doesn’t. Build snowmen, throw snowballs, watch tiny plows clear the drifts, and now: get a dog to play in it.</p>
+          <div class="cta">
+            <a id="primary-download" class="button primary ledge" href="https://github.com/levi-gavril/snowfall/releases/latest/download/Snowfall.exe">
+              <span class="button-row"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><span id="primary-label">Download for Windows</span></span>
+              <small id="primary-sub">Snowfall.exe · runs instantly, no install</small>
+            </a>
+            <a class="button ghost ledge" href="#download">All downloads</a>
+          </div>
+          <p class="fine">Windows 11 (x64 &amp; ARM64) · macOS 11+ · about 3 MB · no admin rights</p>
+        </div>
+        <figure class="monitor ledge" data-depth="-0.05">
+          <img src="img/scene-heavy.jpg" alt="Snow piled on two windows and the taskbar, two snowmen and a small snowplow" width="1920" height="1080" fetchpriority="high">
+        </figure>
+      </div>
+    </section>
+
+    <section class="trust wrap" aria-label="At a glance">
+      <ul class="trust-row">
+        <li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flake"/></svg><div><b>Native</b><span>Rust with Direct2D and CoreGraphics. No Electron, no browser inside.</span></div></li>
+        <li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-offline"/></svg><div><b>Offline</b><span>No network access at all. No telemetry, no accounts.</span></div></li>
+        <li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cursor"/></svg><div><b>Click-through</b><span>Every click still goes to your apps.</span></div></li>
+        <li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg><div><b>Open source</b><span>MIT licence. Built in public on GitHub.</span></div></li>
+      </ul>
+    </section>
+
+    <section id="features" class="features wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">Features</p>
+        <h2 class="ledge-text">A whole little winter</h2>
+        <p class="sub">Snowfall draws a transparent, click-through layer over every monitor and knows where your real windows are, so the snow has somewhere to land.</p>
+      </header>
+      <div class="bento">
+        <article class="card physics ledge reveal span-2">
+          <div class="physics-copy">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-window"/></svg>
+            <h3>Real window physics</h3>
+            <p>Snow collects on Chrome, Spotify, VS Code: every visible window edge, the taskbar and the bottom of each screen. Covered edges stay clear.</p>
+          </div>
+          <div class="mini-desk" aria-hidden="true">
+            <div class="mini-win mw1 ledge"><i></i></div>
+            <div class="mini-win mw2 ledge"><i></i></div>
+            <div class="mini-bar ledge"></div>
+          </div>
+        </article>
+        <article class="card ledge reveal">
+          <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shake"/></svg>
+          <h3>Drag, shake, minimise</h3>
+          <p>Move a window gently and the snow rides along. Shake it and it flies off. Minimise it and everything on top tumbles down.</p>
+        </article>
+        <article class="card ledge reveal">
+          <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-thermo"/></svg>
+          <h3>Melt and freeze</h3>
+          <p>Turn the thermometer up: snow melts into water that trickles down the glass and pools on the taskbar. Turn it down: ice and icicles.</p>
+        </article>
+        <article class="card media ledge reveal span-2">
+          <div class="card-img"><img class="crop-snowmen" src="img/gallery.jpg" alt="Six snowmen with different hats, scarves and faces" loading="lazy" width="1500" height="560"></div>
+          <div class="card-body">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-snowman"/></svg>
+            <h3>Snowman Workshop</h3>
+            <p>Roll snowballs that grow, stack them into snowmen, dig with a shovel, blow fresh snow, melt with a heat gun, freeze with frost spray.</p>
+          </div>
+        </article>
+        <article class="card ledge reveal">
+          <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cursor"/></svg>
+          <h3>Your cursor joins in</h3>
+          <p>It pushes snow aside, stirs flakes into vortices, rolls snowballs, and catches a little snow cap you can flick off.</p>
+        </article>
+        <article class="card ledge reveal">
+          <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-dock"/></svg>
+          <h3>Liquid Glass Dock</h3>
+          <p>An optional floating glass dock that launches and switches apps, with magnification, auto-hide and snow on top.</p>
+        </article>
+        <article class="card media ledge reveal span-2">
+          <div class="card-img"><img class="crop-plows" src="img/gallery.jpg" alt="Six snow vehicles: plow, bulldozer, snowblower, truck, Christmas plow and robot" loading="lazy" width="1500" height="560"></div>
+          <div class="card-body">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-plow"/></svg>
+            <h3>Tiny snowplows</h3>
+            <p>A plow, bulldozer, snowblower, truck, Christmas plow and robot push the real snow into banks, and never flatten a snowman.</p>
+          </div>
+        </article>
+        <article class="card media ledge reveal span-2">
+          <div class="card-img"><img class="crop-wallpaper" src="img/wallpaper-1080p.jpg" alt="The Snowfall wallpaper: a glowing alpine cabin under a midnight sky" loading="lazy" width="1920" height="1080"></div>
+          <div class="card-body">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mountain"/></svg>
+            <h3>4K wallpaper</h3>
+            <p>An original alpine cabin under a midnight sky, applied only when you say so. Your own wallpaper is always restorable.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- NEW-1.0.2 -->
+    <section id="new" class="new">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">New in 1.0.2</p>
+          <h2 class="ledge-text">Four kinds of snow. Water that moves.</h2>
+          <p class="sub">Snow now changes character with the temperature, water has real momentum, piles grow much taller, and you can bring a dog.</p>
+        </header>
+
+        <div class="kinds">
+          <article class="kind kind-powder ledge reveal">
+            <svg class="kind-art" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><path class="glass" d="M8 74h224"/><path class="snow" d="M14 74c6-8 14-10 22-9 8-6 18-6 26-2 10-5 22-4 30 1 9-4 20-3 28 1 10-5 22-4 31 0 8-3 18-2 25 3 7-2 16 0 22 6z"/><g class="drift"><circle cx="196" cy="52" r="1.6"/><circle cx="212" cy="46" r="1.2"/><circle cx="224" cy="56" r="1"/><circle cx="182" cy="44" r="1.1"/><circle cx="204" cy="36" r="0.9"/></g></svg>
+            <h3>Light powder</h3>
+            <p>Dry and fluffy. It blows about in the wind and slowly settles.</p>
+          </article>
+          <article class="kind kind-wet ledge reveal">
+            <svg class="kind-art" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><path class="glass" d="M8 74h208"/><path class="snow" d="M12 74c2-14 10-26 22-30 10-10 26-14 40-10 14-8 34-8 48-2 14-6 32-4 44 4 12 2 24 8 32 16 10 4 18 8 22 14 2 4 0 8-4 8-6 0-10-4-14-2-4 2-2 6-6 6-5 0-6-4-10-4H12z"/><circle class="clump" cx="226" cy="92" r="5"/></svg>
+            <h3>Wet, sticky snow</h3>
+            <p>Near 0 °C it sticks: stacks much higher, builds overhanging cornices and falls off in heavy clumps.</p>
+          </article>
+          <article class="kind kind-slush ledge reveal">
+            <svg class="kind-art" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><path class="glass" d="M8 74h224"/><path class="snow" d="M10 76c4-6 10-8 18-8 10-4 24-4 34-1 12-3 26-3 38 0 12-2 26-2 38 1 12-2 26-1 36 2 10 1 20 3 28 6 6 2 10 4 12 8 1 4-2 6-6 4-3-2-4 4-8 3-4-1-3-5-8-5H10z"/><path class="drip" d="M226 84c0 3-2 5-3 5s-3-2-3-5c0-2 3-6 3-6s3 4 3 6z"/></svg>
+            <h3>Slush</h3>
+            <p>Soaked snow that sags, slumps and slides off the edges.</p>
+          </article>
+          <article class="kind kind-water ledge reveal">
+            <svg class="kind-art" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><path class="glass" d="M8 74h224"/><path class="water" d="M8 74c0-4 14-6 28-4 16 2 26-4 42-4s26 6 42 4 26-6 42-4 26 4 40 2c12-2 22 0 30 2v4H8z"/><ellipse class="ripple" cx="96" cy="70" rx="16" ry="2.6"/><ellipse class="ripple r2" cx="96" cy="70" rx="7" ry="1.4"/><path class="drip" d="M230 86c0 3-2 5-3 5s-3-2-3-5c0-2 3-6 3-6s3 4 3 6z"/><path class="icicle" d="M20 74l3 16 3-16z"/></svg>
+            <h3>Water</h3>
+            <p>Sloshes, ripples, runs off ledges, drips down the glass and freezes into ice and icicles below 0 °C.</p>
+          </article>
+        </div>
+
+        <div class="thermo frost reveal" id="thermo" hidden>
+          <div class="thermo-head">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-thermo"/></svg>
+            <label for="temp">Try it on this page</label>
+            <output id="temp-out" for="temp">−2 °C · wet, sticky snow</output>
+          </div>
+          <input type="range" id="temp" min="-12" max="8" step="0.5" value="-2" aria-describedby="temp-note">
+          <div class="thermo-scale" aria-hidden="true"><span>Powder</span><span>Wet snow</span><span>Slush</span><span>Rain</span></div>
+          <p class="thermo-note" id="temp-note">Drag the thermometer and watch the snow on this page change. A small taste of the app, drawn by this web page.</p>
+        </div>
+
+        <div class="new-grid">
+          <article class="feat ledge reveal">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wave"/></svg>
+            <h3>Water with real momentum</h3>
+            <p>Drag a window and the water on it sloshes and makes waves. Drops landing make ripples. It runs off ledges, drips down the glass and, below 0 °C, freezes into ice and icicles.</p>
+          </article>
+          <article class="feat ledge reveal">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pile"/></svg>
+            <h3>Much taller piles</h3>
+            <p>Snow piles now stack much higher than before, so a long snowfall really buries your windows.</p>
+          </article>
+          <article class="feat ledge reveal">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flame"/></svg>
+            <h3>A proper heat gun</h3>
+            <p>A jet of hot air that heats from wherever you point it, turning snow to slush, slush to water and water to steam.</p>
+          </article>
+          <article class="feat ledge reveal">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ball"/></svg>
+            <h3>Snowballs that grow</h3>
+            <p>Roll a snowball through the snow and it gets bigger, carving a track as it goes. Then stack them into snowmen.</p>
+          </article>
+          <article class="feat ledge reveal">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shovel"/></svg>
+            <h3>Redesigned workshop tools</h3>
+            <p>New tool icons in the Snowman Workshop, from a real-looking shovel to a gloved hand.</p>
+          </article>
+          <article class="feat dog ledge reveal">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg>
+            <h3>A dog of your own</h3>
+            <p>Switch it on from the menu. Pet it (keep clicking for a dance, a belly rub and zoomies), roll snowballs into it, watch it dig, leave paw prints, snap at your pointer, catch snowflakes and walk up invisible stairs leaving frosty prints on the glass. Whistle and it comes running. Right-click it for toys to fetch and tug, tricks, treats and nap time. With an optional setting it sometimes runs off with your idle pointer and brings it back.</p>
+          </article>
+          <article class="feat ledge reveal">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wave"/></svg>
+            <h3>Shake it off</h3>
+            <p>Shake a snowy window and the snow lets go for real: wet snow cracks off in big slabs, powder bursts into a cloud, slush splashes and icicles snap.</p>
+          </article>
+          <article class="feat ledge reveal">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ball"/></svg>
+            <h3>A looping desktop</h3>
+            <p>Throw a snowball, a snowman or the dog off one side of the screen and it flies back in from the other.</p>
+          </article>
+          <article class="feat ledge reveal">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shovel"/></svg>
+            <h3>Trucks, salt and planes</h3>
+            <p>One snow truck drives across all your monitors, some spread salt, and if the snow reaches half the screen little planes fly over with snow-blasters, flame drops and salt. All optional.</p>
+          </article>
+          <article class="feat ledge reveal">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pile"/></svg>
+            <h3>Snow on app buttons</h3>
+            <p>On Windows, snow can settle on buttons, tabs and panels inside other apps. Opt-in; it only uses their positions, never their text.</p>
+          </article>
+          <article class="feat ledge reveal">
+            <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flame"/></svg>
+            <h3>Snow that looks real</h3>
+            <p>Sugary powder, blue shadows in deep snow, crystals that glint as you move the pointer, and snow that crumbles and cracks when pushed.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- /NEW-1.0.2 -->
+
+    <section id="physics" class="showcase wrap">
+      <div class="row reveal">
+        <figure class="shot ledge"><img src="img/scene-christmas.jpg" alt="Magical Christmas weather with a Christmas snowplow" loading="lazy" width="1920" height="1080"></figure>
+        <div class="copy">
+          <p class="eyebrow">Weather</p>
+          <h2 class="ledge-text">Weather with a mood</h2>
+          <p>Gentle snowfall, a cozy evening, heavy snow, a howling blizzard, a magical Christmas with sparkling flakes, a snowstorm, a peaceful night and a frozen morning with frost creeping in from the screen corners. Every preset blends smoothly into the next.</p>
+        </div>
+      </div>
+      <div class="row reverse reveal">
+        <figure class="shot ledge"><img src="img/scene-thaw.jpg" alt="A thaw: melting snow and water on windows" loading="lazy" width="1920" height="1080"></figure>
+        <div class="copy">
+          <p class="eyebrow">Physics</p>
+          <h2 class="ledge-text">Snow that behaves like snow</h2>
+          <p>Accumulated snow is simulated as soft height fields that settle at the angle of repose, shed over edges and get carried downwind into drifts. Wet snow near 0 °C makes the best snowballs; cold powder blows around. Above freezing it turns to slush and water; below, to ice.</p>
+        </div>
+      </div>
+      <figure class="wide ledge reveal"><img src="img/gallery.jpg" alt="Six vehicles and six snowman designs" loading="lazy" width="1500" height="560"></figure>
+    </section>
+
+    <section id="privacy" class="privacy wrap">
+      <div class="privacy-panel frost reveal">
+        <header class="section-head">
+          <p class="eyebrow">Privacy and security</p>
+          <h2 class="ledge-text">It only knows where your windows are</h2>
+          <p class="sub">Snowfall needs the position and size of your windows to put snow on them. That is all it looks at, and nothing ever leaves your computer.</p>
+        </header>
+        <ul class="facts">
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-offline"/></svg><div><b>No network access at all</b><span>No telemetry, no update checks, no crash reports, no accounts.</span></div></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-key"/></svg><div><b>No keylogging</b><span>Only its own global shortcuts are registered. No keyboard hooks.</span></div></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg><div><b>No screen recording</b><span>It never captures the screen and never reads window titles or contents.</span></div></li>
+          <li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><div><b>Settings stay on your computer</b><span>Stored in your own user folder. No admin rights, no services, no drivers.</span></div></li>
+        </ul>
+        <p class="more"><a href="https://github.com/levi-gavril/snowfall/blob/main/docs/PRIVACY.md">Read the privacy notes</a> · <a href="https://github.com/levi-gavril/snowfall/security/policy">Security policy</a></p>
+      </div>
+    </section>
+
+    <section id="download" class="download">
+      <div class="download-bg" data-depth="0.2" aria-hidden="true"><img src="img/wallpaper-1080p.jpg" alt="" loading="lazy" width="1920" height="1080"></div>
+      <div class="wrap">
+        <header class="section-head center reveal">
+          <p class="eyebrow">Download</p>
+          <h2 class="ledge-text">Bring the winter home</h2>
+          <p class="sub">Free and open source under the MIT licence. Every file comes straight from the latest GitHub release.</p>
+        </header>
+        <div class="dl-grid">
+          <div class="dl frost ledge reveal">
+            <h3>Windows 11 <span>x64</span></h3>
+            <a class="button primary" href="https://github.com/levi-gavril/snowfall/releases/latest/download/Snowfall.exe"><span>Snowfall.exe</span><small>portable, runs instantly</small></a>
+            <a class="button ghost" href="https://github.com/levi-gavril/snowfall/releases/latest/download/Snowfall-Setup-x64.exe"><span>Installer</span><small>Snowfall-Setup-x64.exe</small></a>
+            <a class="button ghost" href="https://github.com/levi-gavril/snowfall/releases/latest/download/Snowfall-portable-x64.zip"><span>Portable zip</span><small>Snowfall-portable-x64.zip</small></a>
+            <p class="note">Not code-signed: if SmartScreen appears, choose <b>More info → Run anyway</b>. Windows 10 hasn’t been tested yet.</p>
+          </div>
+          <div class="dl frost ledge reveal">
+            <h3>Windows on ARM <span>arm64</span></h3>
+            <a class="button primary" href="https://github.com/levi-gavril/snowfall/releases/latest/download/Snowfall-arm64.exe"><span>Snowfall-arm64.exe</span><small>portable</small></a>
+            <a class="button ghost" href="https://github.com/levi-gavril/snowfall/releases/latest/download/Snowfall-Setup-arm64.exe"><span>Installer</span><small>Snowfall-Setup-arm64.exe</small></a>
+            <a class="button ghost" href="https://github.com/levi-gavril/snowfall/releases/latest/download/Snowfall-portable-arm64.zip"><span>Portable zip</span><small>Snowfall-portable-arm64.zip</small></a>
+            <p class="note">So far tested only on GitHub’s ARM64 Windows machines, not yet on a physical ARM PC.</p>
+          </div>
+          <div class="dl frost ledge reveal">
+            <h3>macOS 11+ <span>universal</span></h3>
+            <a class="button primary" href="https://github.com/levi-gavril/snowfall/releases/latest/download/Snowfall-macOS.dmg"><span>Snowfall-macOS.dmg</span><small>Apple Silicon &amp; Intel</small></a>
+            <a class="button ghost" href="https://github.com/levi-gavril/snowfall/releases/latest/download/Snowfall-macOS-app.zip"><span>App as a zip</span><small>Snowfall-macOS-app.zip</small></a>
+            <p class="note">Not notarized: the first time, right-click the app and choose <b>Open</b>. The Mac version has only run on GitHub’s virtual Mac so far, not on a real Mac yet.</p>
+          </div>
+        </div>
+
+        <div class="verify frost reveal">
+          <div class="verify-copy">
+            <h3><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg> Verify your download</h3>
+            <p>Every release lists the SHA-256 checksum of each file in <a href="https://github.com/levi-gavril/snowfall/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. Compare it with <code>Get-FileHash Snowfall.exe</code> in PowerShell or <code>shasum -a 256 Snowfall-macOS.dmg</code> on a Mac.</p>
+            <p>Each release file also carries a GitHub build attestation, a signed record that it was built by GitHub Actions from this repository. Check it with the <a href="https://cli.github.com/">GitHub CLI</a>:</p>
+          </div>
+          <div class="cmd">
+            <pre><code id="attest-cmd">gh attestation verify Snowfall.exe <span class="nowrap">--repo levi-gavril/snowfall</span></code></pre>
+            <button class="copy-btn" type="button" data-copy="attest-cmd" hidden>Copy</button>
+          </div>
+        </div>
+        <p class="all"><a href="https://github.com/levi-gavril/snowfall/releases">All releases and source code <svg class="ic" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
+      </div>
+    </section>
+
+    <section class="faq wrap">
+      <h2 class="ledge-text reveal">Questions</h2>
+      <div class="faq-list">
+        <details class="reveal"><summary>Will it get in the way of my work?</summary><p>No. The snow layer is click-through, so every click goes to your apps. Interactive mode (Ctrl + Alt + S) only takes clicks on snow and snowmen, and fullscreen games and videos stay snow-free.</p></details>
+        <details class="reveal"><summary>Is it heavy?</summary><p>On a test machine with two 4K monitors it ran at a steady 60 fps using about 2 ms of CPU per frame and under 1 % of total CPU, with roughly 60 MB of memory. It stops completely when the computer is locked or the display is off.</p></details>
+        <details class="reveal"><summary>What does it know about my computer?</summary><p>Only where your windows are and how big they are: never their titles or contents, never your keystrokes, never a screenshot. It works offline and sends nothing anywhere.</p></details>
+        <details class="reveal"><summary>Why does Windows or macOS warn me when I open it?</summary><p>Snowfall isn’t code-signed and the Mac app isn’t notarized, so SmartScreen and Gatekeeper ask before the first launch. On Windows choose More info → Run anyway; on a Mac right-click the app and choose Open. You can check that your file is the genuine build with the checksums and the build attestation above.</p></details>
+        <details class="reveal"><summary>What has it been tested on?</summary><p>Windows 11 on x64 has been tested on real hardware. The Windows on ARM build runs on GitHub’s ARM64 Windows machines and the Mac build on GitHub’s virtual Mac on every change, but neither has been tried on a physical device yet. Windows 10 is untested.</p></details>
+        <details class="reveal"><summary>How do I remove it?</summary><p>Quit it from the tray menu. Settings › General › Restore my desktop puts your wallpaper back, hides the dock and removes the startup entry. The installer version can be uninstalled from Windows Settings; the portable exe can simply be deleted.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer ledge">
+    <div class="wrap footer-grid">
+      <a class="brand" href="#top"><img src="img/icon.png" alt="" width="28" height="28" loading="lazy"><span>Snowfall</span></a>
+      <p class="made">Made by <a href="https://levigav.com">Levi Gavril</a></p>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/levi-gavril/snowfall">Source on GitHub</a>
+        <a href="https://github.com/levi-gavril/snowfall/blob/main/LICENSE">MIT licence</a>
+        <a href="https://github.com/levi-gavril/snowfall/security/policy">Security</a>
+        <a href="https://github.com/levi-gavril/snowfall/releases">Releases</a>
+      </nav>
+      <p class="fineprint">All artwork and sounds are original to Snowfall. Fonts: Fraunces and Inter, under the SIL Open Font License. This site uses no cookies, trackers or analytics.</p>
+    </div>
+  </footer>
+</body>
+</html>

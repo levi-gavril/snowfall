@@ -1,0 +1,4 @@
+# Link the C runtime statically on Windows so Snowfall.exe runs on a clean
+# machine without the Visual C++ redistributable.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
